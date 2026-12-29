@@ -2,7 +2,9 @@
  * GH60 60% ANSI (61键) + SuperMini nRF52840 (AIHK 板, ProMicro 兼容)
  * 矩阵: 5行 × 14列, col2row: COL -> 开关 -> 1N4148W -> ROW
  *
- * 引脚依据: AIHK 板实物丝印图 (用户提供) -> nRF52840 GPIO 翻译
+ * 新式写法: 使用 zmk,physical-layout (官方 60% ANSI 预制布局), 支持 ZMK Studio
+ *
+ * 引脚依据: AIHK 板实物丝印图 -> nRF52840 GPIO 翻译
  *   行 (输出, PULL_DOWN):
  *     ROW0 = D21 = P0.31   (丝印图标 D17, 按 nice!nano 习惯称 D21)
  *     ROW1 = D20 = P1.07   (底部右)
@@ -19,12 +21,14 @@
  *     COL6 =D6 =P1.00
  *     COL7 =D7 =P0.11
  */
+#include <layouts/common/60percent/ansi.dtsi>
 #include <dt-bindings/zmk/matrix_transform.h>
 #include <dt-bindings/gpio/gpio.h>
 
 / {
     chosen {
         zmk,kscan = &kscan0;
+        zmk,physical-layout = <&layout_60_ansi>;
     };
 
     kscan0: kscan {
@@ -56,8 +60,8 @@
     };
 
     /*
-     * 60% ANSI 矩阵变换: 5行×14列原始交叉点 -> 61 个逻辑键位
-     * 空位 (物理上没焊轴的交叉点) 不进入 map, keymap 按 61 个逻辑顺序绑定
+     * 矩阵变换: 5行×14列原始交叉点 -> 61 个逻辑键位
+     * 顺序与官方 layout_60_ansi 的 keys 列表一一对应
      *   Row0: 14 键 (Esc..Bksp)
      *   Row1: 14 键 (Tab..\)
      *   Row2: 13 键 (Caps..Enter, col13 空)
@@ -81,4 +85,9 @@ RC(3,0) RC(3,1) RC(3,2) RC(3,3) RC(3,4) RC(3,5) RC(3,6) RC(3,7) RC(3,8) RC(3,9) 
 RC(4,0) RC(4,1) RC(4,2) RC(4,3)                             RC(4,9) RC(4,10) RC(4,11) RC(4,12)
         >;
     };
+};
+
+/* 把矩阵变换挂到官方 60% ANSI 物理布局上 */
+&layout_60_ansi {
+    transform = <&default_transform>;
 };
