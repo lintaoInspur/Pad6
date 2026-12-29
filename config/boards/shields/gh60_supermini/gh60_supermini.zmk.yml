@@ -1,0 +1,8 @@
+file_format: 1
+id: gh60_supermini
+name: GH60 SuperMini
+type: shield
+url: https://github.com/
+requires: [nice_nano_v2]
+features:
+  - keys

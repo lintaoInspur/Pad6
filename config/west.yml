@@ -1,11 +1,9 @@
 manifest:
   remotes:
-    # ZMK 官方主线仓库
     - name: zmkfirmware
       url-base: https://github.com/zmkfirmware
 
   projects:
-    # 引入 ZMK 官方核心组件
     - name: zmk
       remote: zmkfirmware
       revision: main

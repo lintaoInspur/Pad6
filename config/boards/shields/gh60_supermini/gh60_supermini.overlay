@@ -1,0 +1,83 @@
+/*
+ * GH60 60% ANSI (61键) + SuperMini nRF52840 (ProMicro 兼容)
+ * 矩阵: 5行 × 14列, col2row: COL -> 开关 -> 1N4148W -> ROW
+ *
+ * 引脚依据: 用户提供的 5x14 引脚表 (Arduino D 名 -> nRF52840 GPIO, nice!nano v2 兼容映射)
+ *   行 (输出, PULL_DOWN):
+ *     ROW0 = D21 = P0.31
+ *     ROW1 = D20 = P0.29
+ *     ROW2 = D19 = P0.02
+ *     ROW3 = D18 = P1.15
+ *     ROW4 = 原丝印 Y23 = P1.01 (README 记录的底部备用脚)
+ *   列 (输入):
+ *     COL0=D1=P0.06   COL7 =D7 =P0.11
+ *     COL1=D0=P0.08   COL8 =D8 =P1.04
+ *     COL2=D2=P0.17   COL9 =D9 =P1.06
+ *     COL3=D3=P0.20   COL10=D10=P0.09
+ *     COL4=D4=P0.22   COL11=D16=P0.10
+ *     COL5=D5=P0.24   COL12=D14=P1.11
+ *     COL6=D6=P1.00   COL13=D15=P1.13
+ */
+#include <dt-bindings/zmk/matrix_transform.h>
+#include <dt-bindings/gpio/gpio.h>
+
+/ {
+    chosen {
+        zmk,kscan = &kscan0;
+    };
+
+    kscan0: kscan {
+        compatible = "zmk,kscan-gpio-matrix";
+        diode-direction = "col2row";
+
+        /* 行 (检测, 输出高电平) */
+        row-gpios = <&gpio0 31 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,   /* ROW0 = D21 */
+                    <&gpio0 29 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,   /* ROW1 = D20 */
+                    <&gpio0  2 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,   /* ROW2 = D19 */
+                    <&gpio1 15 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,   /* ROW3 = D18 */
+                    <&gpio1  1 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>;   /* ROW4 = P1.01 */
+
+        /* 列 (驱动, 输出高电平) */
+        col-gpios = <&gpio0  6 GPIO_ACTIVE_HIGH>,   /* COL0  = D1  */
+                    <&gpio0  8 GPIO_ACTIVE_HIGH>,   /* COL1  = D0  */
+                    <&gpio0 17 GPIO_ACTIVE_HIGH>,   /* COL2  = D2  */
+                    <&gpio0 20 GPIO_ACTIVE_HIGH>,   /* COL3  = D3  */
+                    <&gpio0 22 GPIO_ACTIVE_HIGH>,   /* COL4  = D4  */
+                    <&gpio0 24 GPIO_ACTIVE_HIGH>,   /* COL5  = D5  */
+                    <&gpio1  0 GPIO_ACTIVE_HIGH>,   /* COL6  = D6  */
+                    <&gpio0 11 GPIO_ACTIVE_HIGH>,   /* COL7  = D7  */
+                    <&gpio1  4 GPIO_ACTIVE_HIGH>,   /* COL8  = D8  */
+                    <&gpio1  6 GPIO_ACTIVE_HIGH>,   /* COL9  = D9  */
+                    <&gpio0  9 GPIO_ACTIVE_HIGH>,   /* COL10 = D10 */
+                    <&gpio0 10 GPIO_ACTIVE_HIGH>,   /* COL11 = D16 */
+                    <&gpio1 11 GPIO_ACTIVE_HIGH>,   /* COL12 = D14 */
+                    <&gpio1 13 GPIO_ACTIVE_HIGH>;   /* COL13 = D15 */
+    };
+
+    /*
+     * 60% ANSI 矩阵变换: 5行×14列原始交叉点 -> 61 个逻辑键位
+     * 空位 (物理上没焊轴的交叉点) 不进入 map, keymap 按 61 个逻辑顺序绑定
+     *   Row0: 14 键 (Esc..Bksp)
+     *   Row1: 14 键 (Tab..\)
+     *   Row2: 13 键 (Caps..Enter, col13 空)
+     *   Row3: 12 键 (LShift..RShift, col12/13 空)
+     *   Row4:  9 键 (LCtrl..RCtrl, col4-8/col13 空)
+     */
+    default_transform: keymap_transform {
+        compatible = "zmk,matrix-transform";
+        columns = <14>;
+        rows = <5>;
+        map = <
+/* Row0: Esc 1 2 3 4 5 6 7 8 9 0 - = Bksp */
+RC(0,0) RC(0,1) RC(0,2) RC(0,3) RC(0,4) RC(0,5) RC(0,6) RC(0,7) RC(0,8) RC(0,9) RC(0,10) RC(0,11) RC(0,12) RC(0,13)
+/* Row1: Tab Q W E R T Y U I O P [ ] \ */
+RC(1,0) RC(1,1) RC(1,2) RC(1,3) RC(1,4) RC(1,5) RC(1,6) RC(1,7) RC(1,8) RC(1,9) RC(1,10) RC(1,11) RC(1,12) RC(1,13)
+/* Row2: Caps A S D F G H J K L ; ' Enter (col13 空) */
+RC(2,0) RC(2,1) RC(2,2) RC(2,3) RC(2,4) RC(2,5) RC(2,6) RC(2,7) RC(2,8) RC(2,9) RC(2,10) RC(2,11) RC(2,12)
+/* Row3: LShift Z X C V B N M , . / RShift (col12/13 空) */
+RC(3,0) RC(3,1) RC(3,2) RC(3,3) RC(3,4) RC(3,5) RC(3,6) RC(3,7) RC(3,8) RC(3,9) RC(3,10) RC(3,11)
+/* Row4: LCtrl LGui LAlt Space (col4-8 空) RAlt RGui Fn RCtrl (col13 空) */
+RC(4,0) RC(4,1) RC(4,2) RC(4,3)                             RC(4,9) RC(4,10) RC(4,11) RC(4,12)
+        >;
+    };
+};

@@ -1,9 +1,8 @@
----
 include:
   - board: "nice_nano//zmk"
-    shield: Pad15
+    shield: gh60_supermini
     snippet: studio-rpc-usb-uart
     cmake-args: >-
       -DCONFIG_ZMK_STUDIO=y
-  - board: nice_nano//zmk
+  - board: nice_nano
     shield: settings_reset
