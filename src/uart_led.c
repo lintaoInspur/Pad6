@@ -7,6 +7,13 @@
 
 static const struct device *const uart_dev = DEVICE_DT_GET(DT_NODELABEL(uart0));
 static const struct gpio_dt_spec led = GPIO_DT_SPEC_GET(DT_ALIAS(led0), gpios);
+static struct k_work reply_work;
+static uint8_t reply_byte;
+
+static void reply_work_handler(struct k_work *work) {
+    ARG_UNUSED(work);
+    uart_poll_out(uart_dev, reply_byte);
+}
 
 static void uart_rx_callback(const struct device *dev, void *user_data) {
     uint8_t byte;
@@ -24,8 +31,12 @@ static void uart_rx_callback(const struct device *dev, void *user_data) {
 
         if (byte == '1') {
             gpio_pin_set_dt(&led, 1);
+            reply_byte = byte;
+            k_work_submit(&reply_work);
         } else if (byte == '0') {
             gpio_pin_set_dt(&led, 0);
+            reply_byte = byte;
+            k_work_submit(&reply_work);
         }
     }
 }
@@ -49,6 +60,8 @@ static int gh60_uart_led_init(void) {
         gpio_pin_set_dt(&led, 0);
         k_sleep(K_MSEC(LED_BLINK_MS));
     }
+
+    k_work_init(&reply_work, reply_work_handler);
 
     if (!device_is_ready(uart_dev)) {
         return -ENODEV;
