@@ -3,6 +3,8 @@
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/drivers/uart.h>
 
+#define LED_BLINK_MS 200
+
 static const struct device *const uart_dev = DEVICE_DT_GET(DT_NODELABEL(uart0));
 static const struct gpio_dt_spec led = GPIO_DT_SPEC_GET(DT_ALIAS(led0), gpios);
 
@@ -38,6 +40,14 @@ static int gh60_uart_led_init(void) {
     err = gpio_pin_configure_dt(&led, GPIO_OUTPUT_INACTIVE);
     if (err < 0) {
         return err;
+    }
+
+    /* Power-on indication: on, off, on, off, then start waiting for UART. */
+    for (int i = 0; i < 2; i++) {
+        gpio_pin_set_dt(&led, 1);
+        k_sleep(K_MSEC(LED_BLINK_MS));
+        gpio_pin_set_dt(&led, 0);
+        k_sleep(K_MSEC(LED_BLINK_MS));
     }
 
     if (!device_is_ready(uart_dev)) {
