@@ -1,6 +1,6 @@
 file_format: 1
-id: gh60_supermini
-name: GH60 SuperMini
+id: ink66
+name: INK66
 type: shield
 url: https://github.com/
 requires: [nice_nano_v2]

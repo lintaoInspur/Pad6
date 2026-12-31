@@ -41,7 +41,7 @@ static void uart_rx_callback(const struct device *dev, void *user_data) {
     }
 }
 
-static int gh60_uart_led_init(void) {
+static int ink66_uart_led_init(void) {
     int err;
 
     if (!gpio_is_ready_dt(&led)) {
@@ -76,4 +76,4 @@ static int gh60_uart_led_init(void) {
     return 0;
 }
 
-SYS_INIT(gh60_uart_led_init, APPLICATION, 80);
+SYS_INIT(ink66_uart_led_init, APPLICATION, 80);

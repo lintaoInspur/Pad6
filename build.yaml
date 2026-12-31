@@ -1,6 +1,6 @@
 include:
   - board: "nice_nano//zmk"
-    shield: gh60_supermini
+    shield: ink66
     snippet: studio-rpc-usb-uart
     cmake-args: >-
       -DCONFIG_ZMK_STUDIO=y

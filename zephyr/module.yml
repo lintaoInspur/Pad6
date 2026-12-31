@@ -1,4 +1,4 @@
-name: gh60_uart_led
+name: ink66_uart_led
 build:
   cmake: .
   kconfig: Kconfig
