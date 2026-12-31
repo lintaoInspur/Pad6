@@ -1,0 +1,10 @@
+menu "GH60 UART LED test"
+
+config GH60_UART_LED
+	bool "Toggle LED0 (P0.15) on UART0 RX '1'/'0'"
+	default n
+	help
+	  Receive serial bytes on UART0 RX (P1.11, 115200 8N1) and switch the
+	  onboard LED on P0.15 on for ASCII '1' and off for ASCII '0'.
+
+endmenu

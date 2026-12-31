@@ -24,8 +24,13 @@
 #include <layouts/common/60percent/ansi.dtsi>
 #include <dt-bindings/zmk/matrix_transform.h>
 #include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/pinctrl/nrf-pinctrl.h>
 
 / {
+    aliases {
+        led0 = &blue_led;
+    };
+
     chosen {
         zmk,kscan = &kscan0;
         zmk,physical-layout = <&layout_60_ansi>;
@@ -90,4 +95,30 @@ RC(4,0) RC(4,1) RC(4,2) RC(4,3)                             RC(4,9) RC(4,10) RC(
 /* 把矩阵变换挂到官方 60% ANSI 物理布局上 */
 &layout_60_ansi {
     transform = <&default_transform>;
+};
+
+/* UART 接收测试: 仅使用 RX = P1.11 (模块第 15 脚, 当前矩阵未占用),
+ * 避开与矩阵冲突的默认 UART0 引脚 P0.06/P0.08。 */
+&pinctrl {
+    uart0_gh60_default: uart0_gh60_default {
+        group1 {
+            psels = <NRF_PSEL(UART_RX, 1, 11)>;
+            bias-pull-up;
+        };
+    };
+
+    uart0_gh60_sleep: uart0_gh60_sleep {
+        group1 {
+            psels = <NRF_PSEL(UART_RX, 1, 11)>;
+            low-power-enable;
+        };
+    };
+};
+
+&uart0 {
+    status = "okay";
+    current-speed = <115200>;
+    pinctrl-0 = <&uart0_gh60_default>;
+    pinctrl-1 = <&uart0_gh60_sleep>;
+    pinctrl-names = "default", "sleep";
 };

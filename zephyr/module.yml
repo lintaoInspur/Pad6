@@ -1,0 +1,4 @@
+name: gh60_uart_led
+build:
+  cmake: .
+  kconfig: Kconfig
